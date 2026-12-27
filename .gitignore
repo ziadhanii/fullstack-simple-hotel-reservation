@@ -5,3 +5,7 @@ obj/
 .env
 # node
 node_modules/
+
+# Angular build output and cache
+client/.angular/
+client/dist/
