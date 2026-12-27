@@ -31,13 +31,17 @@ The database service is provided by the compose stack; run docker compose up to 
 
 ### The client
 
-`client/` is an Angular dev-server app that expects the API on localhost, so it runs outside that stack:
+`client/` is an Angular 22 app built with standalone components, signals and zoneless change detection, and it expects the API on localhost, so it runs outside that stack:
 
 ```bash
 cd client
 npm install
 npm start        # http://localhost:4200
+npm test         # unit tests, run with Vitest
+npm run build    # production build in client/dist/hotel-app
 ```
+
+The API address lives in `src/app/reservation/reservation.service.ts` and is currently `https://localhost:3000`; change it if your API listens somewhere else.
 
 CORS is already open for `http://localhost:4200`; change `CLIENT_ORIGIN` in `.env` (or `AllowedOrigins` in `appsettings.json`) if you serve it elsewhere.
 
@@ -56,7 +60,7 @@ The connection string is in `Hotel-Reservation-API/appsettings.json` and default
 
 - ASP.NET Core Web API, controller-based routing, Swagger through Swashbuckle
 - Entity Framework Core against SQL Server, with the migrations in `Hotel-Reservation-API/Migrations`
-- An Angular client with one module per screen (home, reservation list, reservation form)
+- An Angular 22 client: standalone components, signals and `resource()` for loading, zoneless change detection, and lazy-loaded routes for the list and the form
 
 ## Layout
 
