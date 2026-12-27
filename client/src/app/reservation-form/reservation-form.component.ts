@@ -1,8 +1,9 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, effect, inject, input, resource} from '@angular/core';
+import {firstValueFrom} from 'rxjs';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {Router} from '@angular/router';
 import {ReservationService} from '../reservation/reservation.service';
-import {ReservationPayload} from '../models/reservation';
+import {Reservation, ReservationPayload} from '../models/reservation';
 import {HomeComponent} from '../home/home.component';
 
 @Component({
@@ -13,10 +14,12 @@ import {HomeComponent} from '../home/home.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReservationFormComponent {
+  /** Route parameter, bound by withComponentInputBinding. */
+  readonly id = input<string>();
+
   private readonly formBuilder = inject(FormBuilder);
   private readonly reservationService = inject(ReservationService);
   private readonly router = inject(Router);
-  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   readonly reservationForm = this.formBuilder.group({
     checkInDate: ['', Validators.required],
@@ -26,13 +29,18 @@ export class ReservationFormComponent {
     roomNumber: ['', Validators.required]
   });
 
+  private readonly existing = resource({
+    params: () => this.id(),
+    loader: ({params}) => firstValueFrom(this.reservationService.getReservation(params))
+  });
+
   constructor() {
-    const id = this.id;
-    if (id) {
-      this.reservationService.getReservation(id).subscribe(reservation => {
-        this.reservationForm.patchValue({...reservation, roomNumber: String(reservation.roomNumber)});
-      });
-    }
+    effect(() => {
+      const reservation = this.existing.value();
+      if (reservation) {
+        this.fillForm(reservation);
+      }
+    });
   }
 
   onSubmit(): void {
@@ -40,12 +48,17 @@ export class ReservationFormComponent {
       return;
     }
 
-    const id = this.id;
+    const id = this.id();
+    const payload = this.toPayload();
     const request = id
-      ? this.reservationService.updateReservation(id, this.toPayload())
-      : this.reservationService.addReservation(this.toPayload());
+      ? this.reservationService.updateReservation(id, payload)
+      : this.reservationService.addReservation(payload);
 
     request.subscribe(() => this.router.navigate(['/list']));
+  }
+
+  private fillForm(reservation: Reservation): void {
+    this.reservationForm.patchValue({...reservation, roomNumber: String(reservation.roomNumber)});
   }
 
   private toPayload(): ReservationPayload {
