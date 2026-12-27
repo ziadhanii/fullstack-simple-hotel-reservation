@@ -1,31 +1,68 @@
 # Fullstack Simple Hotel Reservation
 
-A full-stack hotel reservation management application with an **ASP.NET Core Web API** backend and a **client** web frontend.
+A small hotel reservation system: an ASP.NET Core API that stores reservations in SQL Server, and an Angular client in `client/` that lists them, adds them, and edits them.
 
-## Technologies Used
+## What the API does
 
-- **Backend:** ASP.NET Core Web API (.NET), Entity Framework Core, SQL Server
-- **Frontend:** TypeScript / JavaScript SPA (`client/`)
-- **Solution:** Visual Studio Solution (`Hotel-Reservation.sln`)
+One resource, `Reservation`: guest name, guest email, room number, check-in and check-out dates, with a generated string id.
 
-## Project Structure
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/Reservations` | All reservations |
+| GET | `/Reservations/{id}` | One reservation, or 404 |
+| POST | `/Reservations` | Create one; returns 201 with a `Location` for the new reservation |
+| PUT | `/Reservations/{id}` | Replace the details, or 404 |
+| DELETE | `/Reservations/{id}` | Delete it, or 404 |
 
-- `Hotel-Reservation-API/` — ASP.NET Core REST API project
-- `client/` — Frontend client application
-- `Hotel-Reservation.sln` — .NET solution file
+Swagger is served at `/swagger` in development.
 
-## Getting Started
+## Run it with Docker
 
-### Backend
+The API and its SQL Server come up together, with nothing else installed:
+
 ```bash
-cd Hotel-Reservation-API
-dotnet restore
-dotnet run
+cp .env.example .env      # then set SQL_SA_PASSWORD
+docker compose up
 ```
 
-### Frontend
+The API answers on <http://localhost:8080> (`/Reservations`, Swagger at `/swagger`). On first start it applies the EF Core migrations itself, so the database is created for you.
+
+The database service is provided by the compose stack; run docker compose up to start it.
+
+### The client
+
+`client/` is an Angular dev-server app that expects the API on localhost, so it runs outside that stack:
+
 ```bash
 cd client
 npm install
-npm start
+npm start        # http://localhost:4200
+```
+
+CORS is already open for `http://localhost:4200`; change `CLIENT_ORIGIN` in `.env` (or `AllowedOrigins` in `appsettings.json`) if you serve it elsewhere.
+
+## Run it without Docker
+
+You need the .NET SDK and a SQL Server instance.
+
+```bash
+cd Hotel-Reservation-API
+dotnet run
+```
+
+The connection string is in `Hotel-Reservation-API/appsettings.json` and defaults to a local instance with Windows authentication; override it with the `ConnectionStrings__DefaultConnection` environment variable. The API applies pending migrations on start.
+
+## Built with
+
+- ASP.NET Core Web API, controller-based routing, Swagger through Swashbuckle
+- Entity Framework Core against SQL Server, with the migrations in `Hotel-Reservation-API/Migrations`
+- An Angular client with one module per screen (home, reservation list, reservation form)
+
+## Layout
+
+```
+Hotel-Reservation-API/     the API: controller, DbContext, model, DTO, migrations
+client/                    the Angular app
+Dockerfile                 the API image
+docker-compose.yml         the API plus SQL Server
 ```

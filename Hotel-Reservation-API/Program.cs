@@ -23,6 +23,25 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// The compose stack starts SQL Server next to the API, so give it a few attempts to accept connections.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            db.Database.Migrate();
+            break;
+        }
+        catch (Exception ex) when (attempt < 10)
+        {
+            Console.WriteLine($"Database not ready yet (attempt {attempt} of 10): {ex.Message}");
+            Thread.Sleep(TimeSpan.FromSeconds(5));
+        }
+    }
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
