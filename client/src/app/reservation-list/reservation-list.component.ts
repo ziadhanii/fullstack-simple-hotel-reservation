@@ -1,33 +1,29 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, resource} from '@angular/core';
+import {firstValueFrom} from 'rxjs';
+import {RouterLink} from '@angular/router';
 import {ReservationService} from '../reservation/reservation.service';
 import {Reservation} from '../models/reservation';
+import {HomeComponent} from '../home/home.component';
 
 @Component({
-    selector: 'app-reservation-list',
-    templateUrl: './reservation-list.component.html',
-    styleUrls: ['./reservation-list.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-reservation-list',
+  imports: [RouterLink, HomeComponent],
+  templateUrl: './reservation-list.component.html',
+  styleUrl: './reservation-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ReservationListComponent implements OnInit {
-  reservations: Reservation[] = [];
+export class ReservationListComponent {
+  private readonly reservationService = inject(ReservationService);
 
-  constructor(private reservationService: ReservationService) {
-  }
+  private readonly reservationsResource = resource({
+    loader: () => firstValueFrom(this.reservationService.getReservations())
+  });
 
-  ngOnInit(): void {
-
-    this.reservationService.getReservations().subscribe(reservations => {
-      this.reservations = reservations,
-        console.log(reservations);
-    });
-
-  }
+  readonly reservations = computed<Reservation[]>(() => this.reservationsResource.value() ?? []);
+  readonly loading = this.reservationsResource.isLoading;
+  readonly failed = this.reservationsResource.error;
 
   deleteReservation(id: string): void {
-    this.reservationService.deleteReservation(id).subscribe(() => {
-      console.log('Reservation deleted');
-    });
+    this.reservationService.deleteReservation(id).subscribe(() => this.reservationsResource.reload());
   }
 }
-

@@ -1,74 +1,62 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
 import {ReservationService} from '../reservation/reservation.service';
-import {Reservation} from '../models/reservation';
-import {Router, ActivatedRoute} from '@angular/router';
+import {ReservationPayload} from '../models/reservation';
+import {HomeComponent} from '../home/home.component';
 
 @Component({
-    selector: 'app-reservation-form',
-    templateUrl: './reservation-form.component.html',
-    styleUrls: ['./reservation-form.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-reservation-form',
+  imports: [ReactiveFormsModule, HomeComponent],
+  templateUrl: './reservation-form.component.html',
+  styleUrl: './reservation-form.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ReservationFormComponent implements OnInit {
+export class ReservationFormComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly reservationService = inject(ReservationService);
+  private readonly router = inject(Router);
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
-  reservationForm: FormGroup = new FormGroup({});
+  readonly reservationForm = this.formBuilder.group({
+    checkInDate: ['', Validators.required],
+    checkOutDate: ['', Validators.required],
+    guestName: ['', Validators.required],
+    guestEmail: ['', [Validators.required, Validators.email]],
+    roomNumber: ['', Validators.required]
+  });
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private reservationService: ReservationService,
-    private router: Router,
-    private activatedRoute: ActivatedRoute) {
-
-  }
-
-  ngOnInit(): void {
-    this.reservationForm = this.formBuilder.group({
-      checkInDate: ['', Validators.required],
-      checkOutDate: ['', Validators.required],
-      guestName: ['', Validators.required],
-      guestEmail: ['', [Validators.required, Validators.email]],
-      roomNumber: ['', Validators.required]
-    })
-
-    let id = this.activatedRoute.snapshot.paramMap.get('id');
+  constructor() {
+    const id = this.id;
     if (id) {
-
-      this.reservationService
-        .getReservation(id)
-        .subscribe(reservation => {
-            this.reservationForm
-              .patchValue(reservation);
-
-            if (reservation)
-              this.reservationForm.patchValue(reservation);
-
-
-          }
-        );
+      this.reservationService.getReservation(id).subscribe(reservation => {
+        this.reservationForm.patchValue({...reservation, roomNumber: String(reservation.roomNumber)});
+      });
     }
   }
 
-  onSubmit() {
-    if (this.reservationForm.valid) {
-      let reservation: Reservation = this.reservationForm.value;
-
-      let id = this.activatedRoute.snapshot.paramMap.get('id');
-      if (id) {
-        // Update
-        this.reservationService.updateReservation(id, reservation).subscribe(() => {
-          console.log('Reservation updated');
-        });
-      } else {
-        this.reservationService.addReservation(this.reservationForm.value).subscribe(() => {
-          console.log('Reservation added');
-        });
-
-      }
-      this.router.navigate(['/list']);
-
+  onSubmit(): void {
+    if (this.reservationForm.invalid) {
+      return;
     }
+
+    const id = this.id;
+    const request = id
+      ? this.reservationService.updateReservation(id, this.toPayload())
+      : this.reservationService.addReservation(this.toPayload());
+
+    request.subscribe(() => this.router.navigate(['/list']));
   }
 
+  private toPayload(): ReservationPayload {
+    const value = this.reservationForm.getRawValue();
+
+    return {
+      checkInDate: value.checkInDate ?? '',
+      checkOutDate: value.checkOutDate ?? '',
+      guestName: value.guestName ?? '',
+      guestEmail: value.guestEmail ?? '',
+      roomNumber: Number(value.roomNumber)
+    };
+  }
 }

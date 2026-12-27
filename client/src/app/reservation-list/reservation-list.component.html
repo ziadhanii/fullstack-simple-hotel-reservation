@@ -3,7 +3,17 @@
 <div class="container">
   <h3 class="mt-5 mb-4 text-primary">Reservation List</h3>
 
-  @if (reservations.length) {
+  @if (loading()) {
+  <div class="text-center my-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading reservations...</span>
+    </div>
+  </div>
+} @else if (failed()) {
+  <div class="alert alert-danger text-center">
+    <i class="bi bi-wifi-off"></i> Could not load the reservations. Is the API running?
+  </div>
+} @else if (reservations().length) {
     <div>
       <table class="table table-bordered table-hover shadow-sm">
         <thead class="table-dark">
@@ -17,7 +27,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (reservation of reservations; track reservation) {
+          @for (reservation of reservations(); track reservation.id) {
             <tr>
               <td>{{ reservation.guestName }}</td>
               <td>{{ reservation.guestEmail }}</td>
