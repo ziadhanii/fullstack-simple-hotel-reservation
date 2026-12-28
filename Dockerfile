@@ -8,8 +8,8 @@ RUN dotnet publish Hotel-Reservation-API/Hotel-Reservation-API.csproj -c Release
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
-EXPOSE 8080
-ENV ASPNETCORE_HTTP_PORTS=8080 \
+EXPOSE 5001
+ENV ASPNETCORE_URLS=http://+:5001 \
     ASPNETCORE_ENVIRONMENT=Development \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
 

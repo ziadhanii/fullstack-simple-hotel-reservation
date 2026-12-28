@@ -15,7 +15,7 @@ import {HomeComponent} from '../home/home.component';
 export class ReservationListComponent {
   private readonly reservationService = inject(ReservationService);
 
-  private readonly reservationsResource = resource({
+  private readonly reservationsResource = resource<Reservation[], unknown>({
     loader: () => firstValueFrom(this.reservationService.getReservations())
   });
 

@@ -16,13 +16,14 @@ services:
   api:
     build: .
     ports:
-      - "8080:8080"
+      - "5001:5001"
     depends_on:
       sql:
         condition: service_healthy
     environment:
       ConnectionStrings__DefaultConnection: "Server=sql,1433;Database=HotelReservation;User Id=sa;Password=${SQL_SA_PASSWORD};MultipleActiveResultSets=True;TrustServerCertificate=True"
       ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5001
       # The Angular client's dev server, so the browser can call the API from the host.
       AllowedOrigins__0: ${CLIENT_ORIGIN:-http://localhost:4200}
 

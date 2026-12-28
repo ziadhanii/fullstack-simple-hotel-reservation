@@ -5,6 +5,7 @@ import {provideRouter} from '@angular/router';
 
 import {ReservationListComponent} from './reservation-list.component';
 import {Reservation} from '../models/reservation';
+import {environment} from '../../environments/environment';
 
 /** Lets the resource loader run and the component re-render. */
 async function settle(): Promise<void> {
@@ -30,7 +31,7 @@ describe('ReservationListComponent', () => {
     const fixture = TestBed.createComponent(ReservationListComponent);
     expect(fixture.componentInstance).toBeTruthy();
     await settle();
-    http.expectOne('https://localhost:3000/Reservations').flush([]);
+    http.expectOne(`${environment.apiUrl}/Reservations`).flush([]);
   });
 
   it('should render one row per reservation the API returns', async () => {
@@ -41,7 +42,7 @@ describe('ReservationListComponent', () => {
 
     const fixture = TestBed.createComponent(ReservationListComponent);
     await settle();
-    http.expectOne('https://localhost:3000/Reservations').flush(reservations);
+    http.expectOne(`${environment.apiUrl}/Reservations`).flush(reservations);
 
     await settle();
     fixture.detectChanges();

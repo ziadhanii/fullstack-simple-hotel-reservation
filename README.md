@@ -25,7 +25,7 @@ cp .env.example .env      # then set SQL_SA_PASSWORD
 docker compose up
 ```
 
-The API answers on <http://localhost:8080> (`/Reservations`, Swagger at `/swagger`). On first start it applies the EF Core migrations itself, so the database is created for you.
+The API answers on <http://localhost:5001> (`/Reservations`, Swagger at `/swagger`). On first start it applies the EF Core migrations itself, so the database is created for you.
 
 The database service is provided by the compose stack; run docker compose up to start it.
 
@@ -41,9 +41,9 @@ npm test         # unit tests, run with Vitest
 npm run build    # production build in client/dist/hotel-app
 ```
 
-The API address lives in `src/app/reservation/reservation.service.ts` and is currently `https://localhost:3000`; change it if your API listens somewhere else.
+The API address is configured in `src/environments/environment.ts`; `ng serve` uses `src/environments/environment.development.ts`. Both point to `http://localhost:5001`.
 
-CORS is already open for `http://localhost:4200`; change `CLIENT_ORIGIN` in `.env` (or `AllowedOrigins` in `appsettings.json`) if you serve it elsewhere.
+CORS is already open for the Angular dev server at `http://localhost:4200`; change `CLIENT_ORIGIN` in `.env` (or `AllowedOrigins` in `appsettings.json`) if you serve the client elsewhere.
 
 ## Run it without Docker
 
@@ -51,6 +51,7 @@ You need the .NET SDK and a SQL Server instance.
 
 ```bash
 cd Hotel-Reservation-API
+# The API listens on http://localhost:5001
 dotnet run
 ```
 

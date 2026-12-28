@@ -29,7 +29,7 @@ export class ReservationFormComponent {
     roomNumber: ['', Validators.required]
   });
 
-  private readonly existing = resource({
+  private readonly existing = resource<Reservation, string | undefined>({
     params: () => this.id(),
     loader: ({params}) => firstValueFrom(this.reservationService.getReservation(params))
   });
