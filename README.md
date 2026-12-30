@@ -1,5 +1,7 @@
 # Fullstack Simple Hotel Reservation
 
+**Live demo:** https://ziadhanii.github.io/fullstack-simple-hotel-reservation/
+
 A small hotel reservation system: an ASP.NET Core API that stores reservations in SQL Server, and an Angular client in `client/` that lists them, adds them, and edits them.
 
 ## What the API does
