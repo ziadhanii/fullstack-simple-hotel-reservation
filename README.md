@@ -73,3 +73,9 @@ client/                    the Angular app
 Dockerfile                 the API image
 docker-compose.yml         the API plus SQL Server
 ```
+
+## Screenshots
+
+| Landing page |
+|:--:|
+| <img src="docs/screenshots/landing-page.png" alt="Two actions: create a new reservation, or list the ones already booked." width="420"> |
